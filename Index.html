@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tenant Complaint Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 24px;
+      color: #222;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 24px;
+    }
+
+    .note {
+      background: #eef5ff;
+      border-left: 4px solid #2f73d6;
+      padding: 12px;
+      margin-bottom: 22px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-top: 16px;
+      margin-bottom: 6px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px;
+      border: 1px solid #cfd6dd;
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .file-help {
+      font-size: 13px;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    button {
+      margin-top: 24px;
+      width: 100%;
+      padding: 13px;
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #9ab9e8;
+      cursor: not-allowed;
+    }
+
+    .status {
+      display: none;
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+
+    .success {
+      display: block;
+      background: #e6f4ea;
+      border: 1px solid #a8d5b5;
+      color: #137333;
+    }
+
+    .error {
+      display: block;
+      background: #fce8e6;
+      border: 1px solid #f4b4ae;
+      color: #a50e0e;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+
+      .container {
+        padding: 20px;
+      }
+
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Tenant Complaint Form</h1>
+
+    <div class="note">
+      Please fill in the complaint details and attach clear photos or videos if available.
+      The maintenance team will review your complaint after submission.
+    </div>
+
+    <form id="complaintForm">
+      <div class="row">
+        <div>
+          <label for="tenantName">Tenant Name *</label>
+          <input type="text" id="tenantName" name="tenantName" required>
+        </div>
+
+        <div>
+          <label for="phoneNumber">Phone Number *</label>
+          <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="Example: +971 50 123 4567" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="unitNumber">Shop / Unit Number *</label>
+          <input type="text" id="unitNumber" name="unitNumber" required>
+        </div>
+
+        <div>
+          <label for="location">Location *</label>
+          <select id="location" name="location" required>
+            <option value="">Select location</option>
+            <option value="Al Waha Mall">Al Waha Mall</option>
+            <option value="Souq Sidroh">Souq Sidroh</option>
+            <option value="Gold Souq">Gold Souq</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="complaintType">Complaint Type *</label>
+          <select id="complaintType" name="complaintType" required>
+            <option value="">Select type</option>
+            <option value="Electrical">Electrical</option>
+            <option value="Plumbing">Plumbing</option>
+            <option value="AC / Cooling">AC / Cooling</option>
+            <option value="Cleaning">Cleaning</option>
+            <option value="Civil / Maintenance">Civil / Maintenance</option>
+            <option value="Security">Security</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="priority">Priority *</label>
+          <select id="priority" name="priority" required>
+            <option value="Normal">Normal</option>
+            <option value="Urgent">Urgent</option>
+            <option value="Emergency">Emergency</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="description">Complaint Description *</label>
+      <textarea id="description" name="description" placeholder="Describe the issue clearly." required></textarea>
+
+      <label for="files">Upload Photos / Videos</label>
+      <input type="file" id="files" name="files" accept="image/*,video/*" multiple>
+      <div class="file-help">Maximum 5 files. For testing, keep each file below 25MB.</div>
+
+      <button type="submit" id="submitBtn">Submit Complaint</button>
+    </form>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('complaintForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusBox = document.getElementById('status');
+
+    form.addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      statusBox.className = 'status';
+      statusBox.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      try {
+        const files = await readSelectedFiles(document.getElementById('files').files);
+
+        const payload = {
+          tenantName: document.getElementById('tenantName').value.trim(),
+          phoneNumber: document.getElementById('phoneNumber').value.trim(),
+          unitNumber: document.getElementById('unitNumber').value.trim(),
+          location: document.getElementById('location').value,
+          complaintType: document.getElementById('complaintType').value,
+          priority: document.getElementById('priority').value,
+          description: document.getElementById('description').value.trim(),
+          files: files
+        };
+
+        google.script.run
+          .withSuccessHandler(function(response) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Complaint';
+
+            if (response && response.success) {
+              form.reset();
+              statusBox.className = 'status success';
+              statusBox.innerHTML =
+                '<strong>Complaint submitted successfully.</strong><br>' +
+                'Complaint ID: ' + response.complaintId + '<br>' +
+                '<a href="' + response.folderUrl + '" target="_blank">Open complaint folder</a>';
+            } else {
+              statusBox.className = 'status error';
+              statusBox.textContent = response.message || 'Submission failed.';
+            }
+          })
+          .withFailureHandler(function(error) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Complaint';
+            statusBox.className = 'status error';
+            statusBox.textContent = error.message || String(error);
+          })
+          .submitComplaint(payload);
+      } catch (error) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Complaint';
+        statusBox.className = 'status error';
+        statusBox.textContent = error.message || String(error);
+      }
+    });
+
+    function readSelectedFiles(fileList) {
+      const files = Array.from(fileList || []);
+
+      if (files.length > 5) {
+        throw new Error('Please upload maximum 5 files only.');
+      }
+
+      const maxBytes = 25 * 1024 * 1024;
+      files.forEach(file => {
+        if (file.size > maxBytes) {
+          throw new Error(file.name + ' is too large. Maximum file size is 25MB.');
+        }
+      });
+
+      return Promise.all(files.map(file => {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            resolve({
+              name: file.name,
+              type: file.type,
+              data: e.target.result
+            });
+          };
+          reader.onerror = function() {
+            reject(new Error('Could not read file: ' + file.name));
+          };
+          reader.readAsDataURL(file);
+        });
+      }));
+    }
+  </script>
+</body>
+</html>
